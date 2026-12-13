@@ -8,6 +8,6 @@
  * 실제 값을 채운 뒤 이 파일을 저장하고 GitHub에 올리면 GitHub Pages에 반영됩니다.
  */
 window.AI_OFFICE_CONFIG = {
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "43347797283-rs6ruet24meauf11v43ppebvcnhksksk.apps.googleusercontent.com",
   RELAY_URL: "https://YOUR-SERVICE.onrender.com",
 };
