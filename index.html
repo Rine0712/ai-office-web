@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="피클AI와 메타 뮤즈가 함께 회의하는 나만의 AI 비서실" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>AI 비서실</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <!-- 로그인 -->
+    <div id="login-screen" class="screen login-screen">
+      <main class="login-card">
+        <div class="login-logo" aria-hidden="true">🤖</div>
+        <h1>AI 비서실</h1>
+        <p class="login-sub">피클AI · 메타 뮤즈가 함께 회의하는<br />나만의 비서실</p>
+        <div id="google-button" class="google-button"></div>
+        <p id="login-note" class="login-note">Google 계정으로 로그인하면 비서실이 열립니다.</p>
+        <div id="setup-notice" class="setup-notice hidden">
+          <strong>설정이 필요해요</strong>
+          <p>
+            <code>config.js</code>의 <code>GOOGLE_CLIENT_ID</code>와 <code>RELAY_URL</code>을
+            실제 값으로 채운 뒤 다시 열어 주세요.
+          </p>
+        </div>
+        <p class="login-fineprint">세션 토큰은 이 탭에만 저장되고, 탭을 닫으면 사라집니다.</p>
+      </main>
+    </div>
+
+    <!-- 비서실 -->
+    <div id="app-screen" class="screen app-screen hidden">
+      <header class="app-header">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">🤖</span><span>AI 비서실</span></div>
+        <div class="header-right">
+          <span id="user-email" class="user-email"></span>
+          <button id="logout-button" class="ghost-button" type="button">로그아웃</button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="비서실 탭">
+        <button class="tab is-active" data-tab="office" role="tab" aria-selected="true" type="button">
+          비서실 지시
+        </button>
+        <button class="tab" data-tab="room" role="tab" aria-selected="false" type="button">
+          에이전트 채팅방
+        </button>
+      </nav>
+
+      <main class="panels">
+        <!-- 탭 1: 비서실 지시 -->
+        <section id="panel-office" class="panel is-active" role="tabpanel" aria-label="비서실 지시">
+          <div class="panel-scroll" id="office-feed" aria-live="polite"></div>
+
+          <form id="composer" class="composer" autocomplete="off">
+            <div class="composer-controls">
+              <div class="mode-toggle" role="group" aria-label="질문 방식">
+                <button type="button" class="mode-button is-active" data-mode="single">💬 1회 질문</button>
+                <button type="button" class="mode-button" data-mode="meeting">🤝 자동 회의</button>
+              </div>
+              <div id="turn-pills" class="turn-pills hidden" role="group" aria-label="회의 턴 수">
+                <button type="button" class="pill is-active" data-turns="4">4턴</button>
+                <button type="button" class="pill" data-turns="6">6턴</button>
+                <button type="button" class="pill" data-turns="8">8턴</button>
+              </div>
+            </div>
+            <p id="mode-hint" class="mode-hint">💬 한 번 묻고 한 번 답해요.</p>
+            <div class="input-row">
+              <select id="target-select" class="target-select" aria-label="대상 선택">
+                <option value="agent-room" selected>🎨 메타 뮤즈</option>
+                <option value="pickle">🤖 피클AI</option>
+              </select>
+              <textarea
+                id="message-input"
+                rows="1"
+                maxlength="2000"
+                placeholder="예: 내일 일정 정리해 줘"
+                aria-label="메시지"
+              ></textarea>
+              <button id="send-button" class="send-button" type="submit">전달</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 탭 2: 에이전트 채팅방 -->
+        <section id="panel-room" class="panel" role="tabpanel" aria-label="에이전트 채팅방">
+          <div class="room-toolbar">
+            <span class="room-title">실시간 대화</span>
+            <div class="room-actions">
+              <button id="room-clear" class="chip-button" type="button">정리</button>
+              <button id="room-restore" class="chip-button" type="button" disabled>되돌리기</button>
+            </div>
+          </div>
+          <div class="panel-scroll" id="room-feed" aria-live="polite"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 회의 종료 결과 팝업 -->
+    <div
+      id="meeting-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="meeting-modal-title"
+    >
+      <div class="modal-card">
+        <div class="modal-head">
+          <span class="modal-emoji" aria-hidden="true">🤝</span>
+          <div class="modal-head-text">
+            <h2 id="meeting-modal-title">회의 종료</h2>
+            <p id="modal-topic" class="modal-topic"></p>
+          </div>
+        </div>
+        <p id="modal-turns" class="modal-turns"></p>
+        <div class="modal-summary">
+          <strong>최종 결론 · 실행안</strong>
+          <div id="modal-summary" class="modal-summary-text"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="modal-close" class="ghost-button" type="button">닫기</button>
+          <button id="modal-ok" class="send-button" type="button">확인</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
