@@ -30,6 +30,7 @@ body {
     "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
   font-size: 15px;
   line-height: 1.45;
+  word-break: keep-all;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -297,7 +298,7 @@ body {
   font-size: 14.5px;
   line-height: 1.5;
   white-space: pre-wrap;
-  word-break: break-word;
+  word-break: keep-all;
   overflow-wrap: anywhere;
   box-shadow: 0 1px 1px rgba(17, 24, 39, 0.04);
 }

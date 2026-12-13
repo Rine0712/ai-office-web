@@ -658,7 +658,7 @@
     const input = $("#message-input");
     if (state.mode === "meeting") {
       hint.textContent = `🤝 ${state.turns}턴 자동 회의 · 메타 뮤즈 기획 → 피클AI 검토 → 결론·실행안 도출`;
-      input.placeholder = "회의 주제를 입력하세요 (예: 12월 쌀먹 루틴 자동화)";
+      input.placeholder = "회의 주제를 입력하세요";
     } else {
       hint.textContent = "💬 한 번 묻고 한 번 답해요.";
       input.placeholder = "예: 내일 일정 정리해 줘";
